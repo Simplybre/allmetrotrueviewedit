@@ -1,53 +1,36 @@
-/**
- * For more details on how to configure Wrangler, refer to:
- * https://developers.cloudflare.com/workers/wrangler/configuration/
- */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "allmetrotrueviewedit",
-	"main": "worker/index.ts",
-	"compatibility_date": "2025-10-08",
-	"assets": {
-		"directory": "./dist",
-		"not_found_handling": "single-page-application"
-	},
+
+	// These settings mirror the live Worker in Cloudflare.
+	// The name must stay "newallmetrotrueview": that is the Worker the live site runs on.
+	"name": "newallmetrotrueview",
+	"main": "src/worker.js",
+	"compatibility_date": "2026-07-30",
+
+	// Web addresses that open this site.
+	"routes": [
+		{ "pattern": "allmetroservices.net", "custom_domain": true },
+		{ "pattern": "amf.allmetroservices.net", "custom_domain": true }
+	],
+	"workers_dev": true,
+	"preview_urls": false,
+
 	"observability": {
-		"enabled": true
-	},
-	/**
-	 * Workflows
-	 * Define Workflows to orchestrate multi-step processes
-	 * https://developers.cloudflare.com/workflows/
-	 */
-	"workflows": [
-		{
-			"name": "my-workflow",
-			"binding": "MY_WORKFLOW",
-			"class_name": "MyWorkflow"
+		"enabled": true,
+		"head_sampling_rate": 1,
+		"logs": {
+			"enabled": true,
+			"head_sampling_rate": 1,
+			"persist": true,
+			"invocation_logs": true
+		},
+		"traces": {
+			"enabled": false,
+			"persist": true,
+			"head_sampling_rate": 1
 		}
-	],
-	/**
-	 * Durable Objects
-	 * Used for WebSocket state management and real-time updates
-	 * https://developers.cloudflare.com/durable-objects/
-	 */
-	"durable_objects": {
-		"bindings": [
-			{
-				"name": "WORKFLOW_STATUS",
-				"class_name": "WorkflowStatusDO"
-			}
-		]
-	},
-	/**
-	 * Migrations
-	 * Required for Durable Objects
-	 */
-	"migrations": [
-		{
-			"tag": "v1",
-			"new_sqlite_classes": ["WorkflowStatusDO"]
-		}
-	],
-	"upload_source_maps": true
+	}
+
+	// The quote form reads one secret, RESEND_API_KEY. Never write its value in this file.
+	// The README explains how to add it in Cloudflare.
 }
